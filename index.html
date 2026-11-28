@@ -1,0 +1,2005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pie Chart Quest — S1 Class Prep</title>
+    <!-- Tailwind CSS for clean, responsive layout -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fredoka for friendly educational feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Tactile Game Buttons */
+        .btn-game {
+            transition: all 0.15s ease;
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+        }
+        .btn-game:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.15);
+        }
+
+        /* Animations */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-pop {
+            animation: popIn 0.32s ease-out forwards;
+        }
+
+        /* SVG Pie Slice transitions */
+        .pie-slice {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            transform-origin: 120px 120px;
+        }
+        .pie-slice:hover {
+            opacity: 0.9;
+        }
+
+        /* Remove number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+    </style>
+</head>
+<body class="p-3 sm:p-6 md:p-8 flex flex-col items-center justify-center">
+
+    <!-- Main Game Container -->
+    <div class="w-full max-w-6xl bg-white rounded-3xl shadow-xl border border-indigo-100 overflow-hidden animate-pop">
+
+        <!-- Top Header -->
+        <header class="bg-indigo-600 text-white p-4 sm:p-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2.5 rounded-2xl text-2xl shrink-0">🥧</div>
+                    <div>
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-wide">Pie Chart Quest</h1>
+                        <p class="text-indigo-200 text-xs sm:text-sm font-medium">S1 Mathematics • Degrees, Fractions &amp; Percentages</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                    <!-- Teacher Zone Button -->
+                    <button type="button" onclick="openTeacherGate()" class="bg-indigo-800/80 hover:bg-indigo-900 text-indigo-100 border border-indigo-400/30 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                        <span>📋 Teacher Zone</span>
+                    </button>
+
+                    <!-- Active Student Pill (Hidden until student enters Class & No.) -->
+                    <div id="student-profile-bar" class="hidden items-center gap-2.5 bg-white/15 backdrop-blur-xs px-3 py-1.5 rounded-2xl border border-white/20">
+                        <div class="w-8 h-8 rounded-full bg-amber-300 text-indigo-900 font-bold text-xs flex items-center justify-center shrink-0" id="student-avatar-badge">
+                            1A
+                        </div>
+                        <div class="text-left leading-tight">
+                            <p id="student-header-label" class="text-xs font-bold text-white">Class 1A • No. 12</p>
+                            <p class="text-[10px] text-indigo-200">Active Student</p>
+                        </div>
+                        <button type="button" onclick="switchStudent()" class="ml-1 text-[11px] font-bold bg-rose-500/90 hover:bg-rose-600 text-white px-2.5 py-1 rounded-lg transition">
+                            Switch
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sub-bar: Live Completion Status & Zone Progress (Visible when playing) -->
+            <div id="header-sub-bar" class="hidden mt-4 pt-3 border-t border-indigo-500/50 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span id="completion-status-pill" class="px-3 py-1.5 rounded-xl font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40">
+                        ⏳ Status: Incomplete (0/7)
+                    </span>
+                </div>
+
+                <!-- Overall Progress Counter -->
+                <div id="progress-container" class="flex items-center gap-3 bg-indigo-700/60 px-4 py-1.5 rounded-2xl">
+                    <span id="question-badge" class="text-xs sm:text-sm font-bold text-amber-300">Zone 1 • Q1 of 4</span>
+                    <div class="flex gap-1.5" id="step-dots">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Student Entry Screen (Class & Class Number Only) -->
+        <section id="entry-screen" class="p-6 sm:p-10 text-center">
+            <div class="max-w-lg mx-auto">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-indigo-100 text-3xl mb-4">
+                    🎓
+                </div>
+                <h2 class="text-2xl font-bold text-slate-800 mb-1">Welcome, S1 Students!</h2>
+                <p class="text-indigo-600 font-bold text-sm mb-3">Pie Chart Construction • Pre-Lesson Task</p>
+                <p class="text-slate-600 text-sm mb-5 leading-relaxed">
+                    Enter your <strong>Class</strong> and <strong>Class Number</strong> to begin. Complete all <strong>7 questions</strong> across both zones to earn your Completion Certificate!
+                </p>
+
+                <!-- Two-Zone Overview Cards -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-left">
+                    <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3.5">
+                        <span class="inline-block px-2 py-0.5 rounded-lg bg-sky-200/80 text-sky-900 font-bold text-[11px] mb-1">ZONE 1 • LEVEL 1</span>
+                        <h3 class="font-bold text-slate-800 text-sm">Degrees (°) &amp; Fractions</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">4 Questions: 2 Freq → Angle + 2 Angle → Freq</p>
+                    </div>
+                    <div class="bg-violet-50 border-2 border-violet-200 rounded-2xl p-3.5">
+                        <span class="inline-block px-2 py-0.5 rounded-lg bg-violet-200/80 text-violet-900 font-bold text-[11px] mb-1">ZONE 2 • LEVEL 2</span>
+                        <h3 class="font-bold text-slate-800 text-sm">Percentage (%), Fractions &amp; °</h3>
+                        <p class="text-xs text-slate-600 mt-0.5">3 Questions: % ↔ Frequency + Angles</p>
+                    </div>
+                </div>
+
+                <!-- Class & Class Number Form -->
+                <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 mb-5 text-left">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                        Student Identification <span class="text-rose-500">*Required</span>
+                    </label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="setup-class-input" class="block text-xs text-slate-600 mb-1 font-semibold">Class (e.g. 1A)</label>
+                            <input type="text" id="setup-class-input" maxlength="6" placeholder="1A"
+                                onkeydown="if(event.key==='Enter') startStudentSession()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none font-bold text-slate-800 uppercase bg-white">
+                        </div>
+                        <div>
+                            <label for="setup-classno-input" class="block text-xs text-slate-600 mb-1 font-semibold">Class No. (e.g. 12)</label>
+                            <input type="number" id="setup-classno-input" min="1" max="50" placeholder="12"
+                                onkeydown="if(event.key==='Enter') startStudentSession()"
+                                class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none font-bold text-slate-800 bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Start Button -->
+                <button type="button" id="start-btn" onclick="startStudentSession()"
+                    class="btn-game w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base flex items-center justify-center gap-2">
+                    <span>Start Pie Chart Quest →</span>
+                </button>
+
+                <p class="mt-3 text-[11px] text-slate-400">
+                    Your progress is saved automatically so your teacher can check completion.
+                </p>
+
+                <p id="entry-error-msg" class="hidden mt-4 text-xs font-semibold text-rose-700 bg-rose-50 border-2 border-rose-200 rounded-xl p-3 text-left leading-relaxed"></p>
+            </div>
+        </section>
+
+        <!-- Active Game Workspace (Hidden until student enters) -->
+        <main id="game-screen" class="hidden p-4 sm:p-6 lg:p-8">
+
+            <!-- Interactive Zone & Question Switcher -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 sm:p-4 mb-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Zone 1 Card -->
+                    <div id="zone1-nav-card" class="rounded-xl p-3 border-2 transition-all bg-white border-indigo-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-indigo-800 uppercase tracking-wider">Zone 1 • Level 1 (Degrees °)</span>
+                            <span id="zone1-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">0 / 4</span>
+                        </div>
+                        <div id="zone1-q-pills" class="flex flex-wrap gap-1.5">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Zone 2 Card -->
+                    <div id="zone2-nav-card" class="rounded-xl p-3 border-2 transition-all bg-white border-slate-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold text-violet-800 uppercase tracking-wider">Zone 2 • Level 2 (Percentage %)</span>
+                            <span id="zone2-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">0 / 3</span>
+                        </div>
+                        <div id="zone2-q-pills" class="flex flex-wrap gap-1.5">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Header & Formula Hint -->
+            <div class="mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                    <span id="level-tag" class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-700">
+                        Zone 1 • Level 1
+                    </span>
+                    <span id="formula-hint-pill" class="text-xs font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-xl">
+                        💡 Formula Hint
+                    </span>
+                </div>
+                <h2 id="question-title" class="text-lg sm:text-xl font-bold text-slate-800 leading-snug">
+                    Loading question...
+                </h2>
+                <p id="question-desc" class="text-sm sm:text-base text-slate-600 mt-1">
+                    Loading instructions...
+                </p>
+            </div>
+
+            <!-- Main Two-Column Layout: Table (Left) + Live SVG Pie Chart (Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-6">
+
+                <!-- Data Calculation Table (8 cols on desktop) -->
+                <div class="lg:col-span-8 overflow-x-auto rounded-2xl border-2 border-indigo-100 shadow-sm bg-white">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-indigo-50 text-indigo-900 border-b-2 border-indigo-100 text-xs sm:text-sm uppercase tracking-wider">
+                                <th id="col-category-header" class="py-3.5 px-3 sm:px-4 font-bold">Category</th>
+                                <th id="col-given-header" class="py-3.5 px-2.5 font-bold text-center">Frequency</th>
+                                <th id="col-fraction-header" class="py-3.5 px-2.5 font-bold text-center">
+                                    Fraction
+                                    <span class="block text-[10px] font-normal text-indigo-600 normal-case">Freq / Total</span>
+                                </th>
+                                <th id="col-value-header" class="py-3.5 px-2.5 sm:px-3 font-bold text-center w-28 sm:w-32">Angle (°)</th>
+                                <th id="col-angle-header" class="hidden py-3.5 px-2.5 sm:px-3 font-bold text-center w-28 sm:w-32">Angle (°)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-body" class="divide-y divide-slate-200 text-sm sm:text-base">
+                            <!-- Rows populated by JS -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-100 font-bold text-slate-800 border-t-2 border-slate-300">
+                                <td class="py-3.5 px-3 sm:px-4">Total</td>
+                                <td id="table-total-given" class="py-3.5 px-2.5 text-center text-indigo-700">40</td>
+                                <td id="table-total-fraction-cell" class="py-3.5 px-2.5 text-center text-indigo-700 font-bold whitespace-nowrap">1</td>
+                                <td class="py-3 px-2.5 sm:px-3 text-center">
+                                    <div class="inline-flex items-center justify-center gap-1">
+                                        <input type="number" id="total-val-input" min="0" max="999" placeholder="?"
+                                            oninput="clearTotalHighlight()"
+                                            class="w-16 sm:w-20 text-center font-bold text-base py-2 px-1.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition">
+                                        <span id="total-unit-label" class="font-bold text-slate-600 text-base">°</span>
+                                    </div>
+                                </td>
+                                <td id="table-total-angle-cell" class="hidden py-3 px-2.5 sm:px-3 text-center">
+                                    <div class="inline-flex items-center justify-center gap-1">
+                                        <input type="number" id="total-angle-input" min="0" max="999" placeholder="?"
+                                            oninput="clearTotalAngleHighlight()"
+                                            class="w-16 sm:w-20 text-center font-bold text-base py-2 px-1.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition">
+                                        <span class="font-bold text-slate-600 text-base">°</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Live SVG Pie Chart Preview Panel (4 cols on desktop) -->
+                <div class="lg:col-span-4 bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col items-center text-center">
+                    <div class="w-full flex items-center justify-between mb-2">
+                        <span id="pie-panel-title" class="text-xs font-bold uppercase tracking-wider text-slate-500">Live Pie Chart</span>
+                        <span id="pie-live-sum" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800">0° / 360°</span>
+                    </div>
+
+                    <!-- Responsive SVG Pie Chart -->
+                    <div class="w-56 h-56 sm:w-60 sm:h-60 my-2 flex items-center justify-center">
+                        <svg id="pie-svg" viewBox="0 0 240 240" class="w-full h-full drop-shadow-sm">
+                            <!-- Base Circle -->
+                            <circle cx="120" cy="120" r="105" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"></circle>
+                            <!-- Dynamic Slices Layer -->
+                            <g id="pie-slices-layer"></g>
+                            <!-- Dynamic Labels Layer -->
+                            <g id="pie-labels-layer"></g>
+                            <!-- Center Pin -->
+                            <circle cx="120" cy="120" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1.5"></circle>
+                        </svg>
+                    </div>
+
+                    <p id="pie-live-status" class="text-xs font-medium text-slate-500 mt-1">
+                        Enter values in the table to build the pie chart!
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- Optional Bonus Question (Used in Zone 2 Q3) -->
+            <div id="bonus-question-box" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl p-4 sm:p-5 mb-6">
+                <div class="flex items-start gap-3">
+                    <span class="text-2xl">🧐</span>
+                    <div class="w-full">
+                        <h3 class="font-bold text-amber-900 text-base mb-1">Quick Check Question</h3>
+                        <p id="bonus-prompt" class="text-sm text-amber-800 mb-3"></p>
+                        <div id="bonus-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <!-- Multiple choice buttons populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Feedback Banner (Hidden initially) -->
+            <div id="feedback-box" class="hidden rounded-2xl p-4 mb-6 border-2 transition-all">
+                <div class="flex items-start gap-3">
+                    <span id="feedback-icon" class="text-2xl"></span>
+                    <div>
+                        <h4 id="feedback-title" class="font-bold text-base"></h4>
+                        <p id="feedback-message" class="text-sm mt-0.5"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <button type="button" onclick="clearTableInputs()" class="px-4 py-3 rounded-xl font-semibold text-sm text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+                    Clear Table
+                </button>
+
+                <div class="flex items-center gap-3 ml-auto">
+                    <button type="button" id="check-btn" onclick="checkAnswers()" class="btn-game px-6 py-3 rounded-xl font-bold text-white bg-emerald-500 hover:bg-emerald-600 text-sm sm:text-base flex items-center gap-2">
+                        <span>✓ Check Answer</span>
+                    </button>
+                    <button type="button" id="next-btn" onclick="nextQuestion()" class="hidden btn-game px-6 py-3 rounded-xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 text-sm sm:text-base flex items-center gap-2">
+                        <span>Next Question →</span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Final Summary Screen / Official Completion Certificate (Only reachable when 7/7 completed) -->
+        <section id="summary-screen" class="hidden p-6 sm:p-10 text-center animate-pop">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-100 text-4xl mb-4 shadow-inner">
+                🏆
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-1">All 7 Pie Chart Quests Completed!</h2>
+            <p class="text-slate-600 max-w-md mx-auto mb-6 text-sm">
+                Awesome job! You mastered both <strong>Zone 1 (Degrees &amp; Fractions)</strong> and <strong>Zone 2 (Percentages, Fractions &amp; Degrees)</strong>. Your record is saved for your teacher.
+            </p>
+
+            <!-- Official Completion Certificate Card -->
+            <div class="bg-gradient-to-br from-indigo-50 via-white to-emerald-50 border-2 border-emerald-300 rounded-3xl p-6 max-w-lg mx-auto mb-6 shadow-md text-left relative overflow-hidden">
+                <div class="flex items-center justify-between border-b-2 border-emerald-200/70 pb-3 mb-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-indigo-600">S1 Mathematics • Pre-Lesson</p>
+                        <h3 class="text-lg font-bold text-slate-800">Completion Certificate</h3>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white shadow-xs">
+                        ✅ COMPLETED (7 / 7)
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-4">
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-[11px] text-slate-500 font-semibold">Class</span>
+                        <strong id="cert-student-class" class="text-indigo-700 text-base">—</strong>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-[11px] text-slate-500 font-semibold">Class Number</span>
+                        <strong id="cert-student-no" class="text-indigo-700 text-base">—</strong>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-[11px] text-slate-500 font-semibold">First-Try Accuracy</span>
+                        <strong id="cert-first-try" class="text-emerald-700">7 / 7</strong>
+                        <span id="star-display" class="ml-1.5 text-sm">⭐⭐⭐</span>
+                    </div>
+                    <div class="bg-white/80 p-3 rounded-xl border border-slate-200">
+                        <span class="block text-[11px] text-slate-500 font-semibold">Completed At</span>
+                        <strong id="cert-completed-time" class="text-slate-700 text-xs">—</strong>
+                    </div>
+                </div>
+
+                <!-- Save Confirmation Badge -->
+                <div class="w-full justify-center inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <span>✓ Progress Saved to Teacher Zone</span>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-indigo-200/60 text-xs text-indigo-900 space-y-1">
+                    <p class="font-bold">📌 Key Pie Chart Formulas:</p>
+                    <p>• <strong>Fraction</strong> = Item Frequency ÷ Total Frequency</p>
+                    <p>• <strong>Angle at Centre (°)</strong> = Fraction × 360° (Total = 360°)</p>
+                    <p>• <strong>Percentage (%)</strong> = Fraction × 100% (Total = 100%)</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3">
+                <button type="button" onclick="restartGame()" class="btn-game px-6 py-3 rounded-2xl font-bold text-white bg-indigo-600 hover:bg-indigo-700 text-sm sm:text-base">
+                    🔄 Replay for Practice
+                </button>
+                <button type="button" onclick="switchStudent()" class="px-6 py-3 rounded-2xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 text-sm sm:text-base transition">
+                    Switch Student
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Modal: Teacher Passcode Gate -->
+    <div id="teacher-passcode-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-indigo-100 animate-pop">
+            <div class="flex items-center gap-2.5 mb-2">
+                <span class="text-2xl">🔐</span>
+                <h3 class="text-lg font-bold text-slate-800">Teacher Zone Access</h3>
+            </div>
+            <p class="text-xs text-slate-500 mb-4">Enter the teacher password to check students' Pie Chart Quest progress.</p>
+            <input type="password" id="teacher-passcode-input" placeholder="Enter Password"
+                onkeydown="if(event.key==='Enter') verifyTeacherPasscode()"
+                class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none font-bold text-center tracking-widest mb-2">
+            <p id="teacher-passcode-error" class="hidden text-xs font-semibold text-rose-600 mb-3 text-center">Incorrect password. Please try again.</p>
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" onclick="closeTeacherPasscodeModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200">
+                    Cancel
+                </button>
+                <button type="button" onclick="verifyTeacherPasscode()" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700">
+                    Unlock
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Teacher Zone — Student Pre-Lesson Progress Dashboard -->
+    <div id="teacher-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-indigo-100 overflow-hidden animate-pop">
+            <!-- Modal Header -->
+            <div class="bg-slate-900 text-white p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h3 class="text-lg sm:text-xl font-bold">📋 Teacher Zone — Pie Chart Progress</h3>
+                        <span id="storage-mode-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30">
+                            💾 Local Device Storage
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-0.5">Zone 1 (4 Degrees Qs) + Zone 2 (3 Percentage Qs) = 7 Questions required for completion.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportRecordsCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                        <span>⬇ Download CSV (Excel)</span>
+                    </button>
+                    <button type="button" onclick="closeTeacherModal()" class="bg-slate-700 hover:bg-slate-600 text-white px-3 py-2 rounded-xl text-xs font-bold transition">
+                        ✕ Close
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Summary KPI Cards -->
+            <div class="bg-slate-50 px-4 sm:px-6 pt-4 pb-3 border-b border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs">
+                    <p class="text-[11px] font-bold text-slate-500 uppercase">Total Students</p>
+                    <p id="kpi-total" class="text-2xl font-bold text-slate-800 mt-0.5">0</p>
+                </div>
+                <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 shadow-xs">
+                    <p class="text-[11px] font-bold text-emerald-700 uppercase">Completed (7/7 ✅)</p>
+                    <p id="kpi-completed" class="text-2xl font-bold text-emerald-700 mt-0.5">0</p>
+                </div>
+                <div class="bg-amber-50 rounded-2xl p-3.5 border border-amber-200 shadow-xs">
+                    <p class="text-[11px] font-bold text-amber-700 uppercase">Incomplete (&lt;7/7 ⏳)</p>
+                    <p id="kpi-incomplete" class="text-2xl font-bold text-amber-700 mt-0.5">0</p>
+                </div>
+                <div class="bg-indigo-50 rounded-2xl p-3.5 border border-indigo-200 shadow-xs">
+                    <p class="text-[11px] font-bold text-indigo-700 uppercase">Completion Rate</p>
+                    <p id="kpi-rate" class="text-2xl font-bold text-indigo-700 mt-0.5">0%</p>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="bg-white px-4 sm:px-6 py-3 border-b border-slate-200 flex flex-wrap items-center gap-3">
+                <div class="flex items-center gap-2">
+                    <label for="teacher-class-filter" class="text-xs font-bold text-slate-600">Class:</label>
+                    <select id="teacher-class-filter" onchange="renderTeacherTable()" class="text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-indigo-500">
+                        <option value="ALL">All Classes</option>
+                    </select>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="teacher-status-filter" class="text-xs font-bold text-slate-600">Status:</label>
+                    <select id="teacher-status-filter" onchange="renderTeacherTable()" class="text-xs font-bold bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-slate-700 focus:outline-none focus:border-indigo-500">
+                        <option value="ALL">All</option>
+                        <option value="COMPLETED">✅ Completed (7/7)</option>
+                        <option value="INCOMPLETE">⏳ Incomplete</option>
+                    </select>
+                </div>
+                <div class="flex-1 min-w-[180px]">
+                    <input type="text" id="teacher-search-input" oninput="renderTeacherTable()" placeholder="🔍 Search Class or No. (e.g. 1A, 12)..."
+                        class="w-full text-xs bg-slate-50 border border-slate-300 rounded-lg px-3 py-1.5 text-slate-700 focus:outline-none focus:border-indigo-500">
+                </div>
+            </div>
+
+            <!-- Records Table Container -->
+            <div class="overflow-auto flex-1 p-4 sm:p-6">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="bg-indigo-50 text-indigo-900 border-b-2 border-indigo-100 uppercase text-[11px] tracking-wider">
+                            <th class="py-3 px-3 font-bold">Class</th>
+                            <th class="py-3 px-3 font-bold">Class No.</th>
+                            <th class="py-3 px-3 font-bold text-center">Status</th>
+                            <th class="py-3 px-3 font-bold text-center">Zone 1 (°)</th>
+                            <th class="py-3 px-3 font-bold text-center">Zone 2 (%)</th>
+                            <th class="py-3 px-3 font-bold text-center">1st-Try Score</th>
+                            <th class="py-3 px-3 font-bold text-center">Attempts</th>
+                            <th class="py-3 px-3 font-bold">Completed / Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teacher-records-tbody" class="divide-y divide-slate-200">
+                        <tr>
+                            <td colspan="8" class="py-8 text-center text-slate-400">Loading student records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // =========================================================================
+        // ⚙️ TEACHER CONFIGURATION
+        // =========================================================================
+
+        // 1. Teacher Zone Password
+        const TEACHER_PASSCODE = "751953";
+
+        // 2. Optional Cloud Database (Firebase Firestore) for Cross-Device Sync
+        //    - Paste your Firebase config below if hosting on GitHub Pages for live cloud sync.
+        //    - Leave empty to use local browser storage automatically.
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        // =========================================================================
+        // FIREBASE FIRESTORE SETUP (OPTIONAL CLOUD SYNC)
+        // =========================================================================
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInWithCustomToken,
+            signInAnonymously
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            collection,
+            onSnapshot,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 's1-pie-chart-quest';
+        const hasEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+        const hasManualConfig = MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId;
+        const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : (hasManualConfig ? MANUAL_FIREBASE_CONFIG : null);
+
+        const LOCAL_STORAGE_KEY = 's1_pie_chart_quest_records_v2';
+
+        let app = null;
+        let auth = null;
+        let db = null;
+        let useCloudDB = false;
+
+        async function initStorage() {
+            if (firebaseConfig) {
+                try {
+                    app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        try {
+                            await signInAnonymously(auth);
+                        } catch (anonErr) {
+                            // Ignore if Anonymous Auth is not enabled; Firestore open rules still work
+                        }
+                    }
+                    useCloudDB = true;
+                    subscribeToTeacherRecords();
+                } catch (err) {
+                    console.warn("Firebase init failed, falling back to local browser storage:", err);
+                    useCloudDB = false;
+                }
+            }
+            updateStorageBadge();
+            if (!useCloudDB) {
+                loadLocalRecordsToMemory();
+            }
+        }
+
+        function updateStorageBadge() {
+            const badge = document.getElementById('storage-mode-badge');
+            if (!badge) return;
+            if (useCloudDB) {
+                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30";
+                badge.textContent = "☁️ Cloud Sync Active";
+            } else {
+                badge.className = "text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30";
+                badge.textContent = "💾 Local Device Storage";
+            }
+        }
+
+        // =========================================================================
+        // GAME DATA: 2 ZONES — 7 QUESTIONS TOTAL
+        // Zone 1 (Level 1 — Degrees): 2 Freq->Angle + 2 Angle->Freq (4 Questions)
+        // Zone 2 (Level 2 — Percentage): 2 Freq->% + 1 %->Freq (3 Questions)
+        // =========================================================================
+        const ZONE1_COUNT = 4;
+        const ZONE2_COUNT = 3;
+        const TOTAL_QUESTIONS = ZONE1_COUNT + ZONE2_COUNT;
+
+        const questions = [
+            // ---------- ZONE 1: LEVEL 1 (DEGREES + FRACTIONS) — 4 QUESTIONS ----------
+            {
+                id: 0,
+                zone: 1,
+                zoneQNum: 1,
+                zoneTotal: 4,
+                type: "freq-to-angle",
+                givenHeader: "Frequency",
+                givenUnit: "",
+                givenTotal: 40,
+                inputHeader: "Angle (°)",
+                inputUnit: "°",
+                expectedTotalInput: 360,
+                levelTag: "Zone 1 • Level 1 (Q1/4) • Freq → Angle",
+                formulaHint: "💡 Fraction = Freq ÷ 40  |  Angle = Fraction × 360°",
+                title: "Favourite Sport in S1",
+                desc: "40 S1 students voted for their favourite sport. Complete the Fraction and Angle (°) for each sport to build the pie chart.",
+                categoryHeader: "Sport",
+                rows: [
+                    { label: "Football",     given: 12, expected: 108, color: "#6366f1" },
+                    { label: "Basketball",   given: 10, expected: 90,  color: "#06b6d4" },
+                    { label: "Badminton",    given: 8,  expected: 72,  color: "#10b981" },
+                    { label: "Swimming",     given: 6,  expected: 54,  color: "#f59e0b" },
+                    { label: "Table Tennis", given: 4,  expected: 36,  color: "#f43f5e" }
+                ],
+                hintDetail: "Hint: Since Total = 40, each student equals 360° ÷ 40 = 9°!",
+                bonus: null
+            },
+            {
+                id: 1,
+                zone: 1,
+                zoneQNum: 2,
+                zoneTotal: 4,
+                type: "freq-to-angle",
+                givenHeader: "Frequency",
+                givenUnit: "",
+                givenTotal: 36,
+                inputHeader: "Angle (°)",
+                inputUnit: "°",
+                expectedTotalInput: 360,
+                levelTag: "Zone 1 • Level 1 (Q2/4) • Freq → Angle",
+                formulaHint: "💡 Fraction = Freq ÷ 36  |  Angle = Fraction × 360°",
+                title: "Favourite Fruit Survey",
+                desc: "36 students shared their favourite fruit. Find the Fraction and Angle (°) at the centre for each fruit.",
+                categoryHeader: "Fruit",
+                rows: [
+                    { label: "Apple",  given: 10, expected: 100, color: "#ef4444" },
+                    { label: "Banana", given: 8,  expected: 80,  color: "#f59e0b" },
+                    { label: "Orange", given: 7,  expected: 70,  color: "#f97316" },
+                    { label: "Mango",  given: 6,  expected: 60,  color: "#10b981" },
+                    { label: "Grape",  given: 5,  expected: 50,  color: "#8b5cf6" }
+                ],
+                hintDetail: "Hint: Since Total = 36, each student equals 360° ÷ 36 = 10°!",
+                bonus: null
+            },
+            {
+                id: 2,
+                zone: 1,
+                zoneQNum: 3,
+                zoneTotal: 4,
+                type: "angle-to-freq",
+                givenHeader: "Angle (°)",
+                givenUnit: "°",
+                givenTotal: 360,
+                inputHeader: "Frequency",
+                inputUnit: "",
+                expectedTotalInput: 60,
+                levelTag: "Zone 1 • Level 1 (Q3/4) • Angle → Freq",
+                formulaHint: "💡 Freq = (Angle ÷ 360°) × 60  |  Fraction = Freq ÷ 60",
+                title: "After-School Club Membership",
+                desc: "The pie chart shows the clubs joined by 60 S1 students. Use the given angles to calculate the Fraction and Frequency of each club.",
+                categoryHeader: "Club",
+                rows: [
+                    { label: "Robotics",    given: 120, expected: 20, color: "#4f46e5" },
+                    { label: "Drama",       given: 90,  expected: 15, color: "#0ea5e9" },
+                    { label: "Chess",       given: 60,  expected: 10, color: "#10b981" },
+                    { label: "Choir",       given: 54,  expected: 9,  color: "#f59e0b" },
+                    { label: "Photography", given: 36,  expected: 6,  color: "#ec4899" }
+                ],
+                hintDetail: "Hint: Total = 60 students, so every 6° on the pie chart represents 1 student!",
+                bonus: null
+            },
+            {
+                id: 3,
+                zone: 1,
+                zoneQNum: 4,
+                zoneTotal: 4,
+                type: "angle-to-freq",
+                givenHeader: "Angle (°)",
+                givenUnit: "°",
+                givenTotal: 360,
+                inputHeader: "Frequency",
+                inputUnit: "",
+                expectedTotalInput: 45,
+                levelTag: "Zone 1 • Level 1 (Q4/4) • Angle → Freq",
+                formulaHint: "💡 Freq = (Angle ÷ 360°) × 45  |  Fraction = Freq ÷ 45",
+                title: "Weekend Leisure Activities",
+                desc: "45 students were asked about their favourite weekend activity. Read the angles on the pie chart to find each Fraction and Frequency.",
+                categoryHeader: "Activity",
+                rows: [
+                    { label: "Gaming",  given: 120, expected: 15, color: "#6366f1" },
+                    { label: "Reading", given: 96,  expected: 12, color: "#14b8a6" },
+                    { label: "Sports",  given: 72,  expected: 9,  color: "#f59e0b" },
+                    { label: "Drawing", given: 48,  expected: 6,  color: "#f43f5e" },
+                    { label: "Cycling", given: 24,  expected: 3,  color: "#8b5cf6" }
+                ],
+                hintDetail: "Hint: Total = 45 students, so every 8° on the pie chart represents 1 student!",
+                bonus: null
+            },
+
+            // ---------- ZONE 2: LEVEL 2 (PERCENTAGE + FRACTION + DEGREES) — 3 QUESTIONS ----------
+            {
+                id: 4,
+                zone: 2,
+                zoneQNum: 1,
+                zoneTotal: 3,
+                type: "freq-to-percent",
+                givenHeader: "Frequency",
+                givenUnit: "",
+                givenTotal: 100,
+                inputHeader: "Percentage (%)",
+                inputUnit: "%",
+                expectedTotalInput: 100,
+                levelTag: "Zone 2 • Level 2 (Q1/3) • Percentage & Degrees",
+                formulaHint: "💡 % = (Freq ÷ 100) × 100%  |  Angle = (% ÷ 100%) × 360°",
+                title: "How S1 Students Travel to School",
+                desc: "100 students were surveyed on how they travel to school. Complete the Fraction, Percentage (%), and Angle (°) for each transport mode.",
+                categoryHeader: "Transport",
+                rows: [
+                    { label: "MTR",         given: 40, expected: 40, expectedAngle: 144, color: "#6366f1" },
+                    { label: "Bus",         given: 25, expected: 25, expectedAngle: 90,  color: "#06b6d4" },
+                    { label: "On Foot",     given: 15, expected: 15, expectedAngle: 54,  color: "#10b981" },
+                    { label: "Minibus",     given: 10, expected: 10, expectedAngle: 36,  color: "#f59e0b" },
+                    { label: "Private Car", given: 10, expected: 10, expectedAngle: 36,  color: "#f43f5e" }
+                ],
+                hintDetail: "Hint: Percentage = (Freq ÷ 100) × 100%, and Angle = Fraction × 360° (each 10% = 36°!).",
+                bonus: null
+            },
+            {
+                id: 5,
+                zone: 2,
+                zoneQNum: 2,
+                zoneTotal: 3,
+                type: "freq-to-percent",
+                givenHeader: "Frequency",
+                givenUnit: "",
+                givenTotal: 20,
+                inputHeader: "Percentage (%)",
+                inputUnit: "%",
+                expectedTotalInput: 100,
+                levelTag: "Zone 2 • Level 2 (Q2/3) • Percentage & Degrees",
+                formulaHint: "💡 % = (Freq ÷ 20) × 100%  |  Angle = (Freq ÷ 20) × 360°",
+                title: "Favourite Subject in Class 1A",
+                desc: "20 students voted for their favourite school subject. Find the Fraction, Percentage (%), and Angle (°) for each subject.",
+                categoryHeader: "Subject",
+                rows: [
+                    { label: "Mathematics", given: 6, expected: 30, expectedAngle: 108, color: "#4f46e5" },
+                    { label: "Science",     given: 5, expected: 25, expectedAngle: 90,  color: "#0ea5e9" },
+                    { label: "English",     given: 4, expected: 20, expectedAngle: 72,  color: "#10b981" },
+                    { label: "Art",         given: 3, expected: 15, expectedAngle: 54,  color: "#f59e0b" },
+                    { label: "Music",       given: 2, expected: 10, expectedAngle: 36,  color: "#ec4899" }
+                ],
+                hintDetail: "Hint: Each student out of 20 represents 5% and 18°!",
+                bonus: null
+            },
+            {
+                id: 6,
+                zone: 2,
+                zoneQNum: 3,
+                zoneTotal: 3,
+                type: "percent-to-freq",
+                givenHeader: "Percentage (%)",
+                givenUnit: "%",
+                givenTotal: 100,
+                inputHeader: "Frequency",
+                inputUnit: "",
+                expectedTotalInput: 80,
+                levelTag: "Zone 2 • Level 2 (Q3/3) • % → Frequency & Degrees",
+                formulaHint: "💡 Freq = (% ÷ 100%) × 80  |  Angle = (% ÷ 100%) × 360°",
+                title: "Library Books Borrowed This Month",
+                desc: "80 books were borrowed from the school library. Use the percentages to find the Fraction, Frequency, and Angle (°) for each genre, then answer the quick check!",
+                categoryHeader: "Book Genre",
+                rows: [
+                    { label: "Fiction",   given: 35, expected: 28, expectedAngle: 126, color: "#6366f1" },
+                    { label: "Comics",    given: 25, expected: 20, expectedAngle: 90,  color: "#06b6d4" },
+                    { label: "Science",   given: 20, expected: 16, expectedAngle: 72,  color: "#10b981" },
+                    { label: "History",   given: 15, expected: 12, expectedAngle: 54,  color: "#f59e0b" },
+                    { label: "Biography", given: 5,  expected: 4,  expectedAngle: 18,  color: "#f43f5e" }
+                ],
+                hintDetail: "Hint: 5% of 80 is 4 books, and 5% of 360° is 18°!",
+                bonus: {
+                    prompt: "Based on your completed table, how many Fiction and Comics books were borrowed altogether?",
+                    options: [
+                        { text: "36 books", correct: false },
+                        { text: "44 books", correct: false },
+                        { text: "48 books", correct: true },
+                        { text: "52 books", correct: false }
+                    ]
+                }
+            }
+        ];
+
+        // ==========================================
+        // GAME & STUDENT STATE
+        // ==========================================
+        let studentId = "";
+        let studentClass = "";
+        let studentClassNo = "";
+        let currentQuestionIndex = 0;
+        let selectedBonusIndex = null;
+        let firstTryCorrectCount = 0;
+        let attemptedCurrentQuestion = false;
+        let questionCompleted = false;
+        let isTeacherAuthenticated = false;
+
+        let studentProgress = {
+            completed: new Array(TOTAL_QUESTIONS).fill(false),
+            attempts: new Array(TOTAL_QUESTIONS).fill(0),
+            zone1CompletedCount: 0,
+            zone2CompletedCount: 0,
+            completedCount: 0,
+            isCompleted: false,
+            firstTryScore: 0,
+            completedAtISO: ""
+        };
+
+        let allTeacherRecords = [];
+        let unsubscribeTeacherRecords = null;
+
+        // ==========================================
+        // STUDENT SESSION ENTRY (CLASS & NO. ONLY)
+        // ==========================================
+        window.startStudentSession = async function() {
+            const errBox = document.getElementById('entry-error-msg');
+            errBox.classList.add('hidden');
+
+            const rawClass = document.getElementById('setup-class-input').value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const rawNo = document.getElementById('setup-classno-input').value.trim();
+            const parsedNo = parseInt(rawNo, 10);
+
+            if (!rawClass || isNaN(parsedNo) || parsedNo < 1 || parsedNo > 50) {
+                errBox.textContent = "Please enter a valid Class (e.g. 1A) and Class Number (1–50) to begin.";
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            studentClass = rawClass;
+            studentClassNo = String(parsedNo);
+            studentId = `${studentClass}_${studentClassNo.padStart(2, '0')}`;
+
+            const startBtn = document.getElementById('start-btn');
+            startBtn.disabled = true;
+            startBtn.innerHTML = `<span>Loading...</span>`;
+
+            await loadExistingStudentRecord(studentId);
+
+            startBtn.disabled = false;
+            startBtn.innerHTML = `<span>Start Pie Chart Quest →</span>`;
+
+            enterGameUI();
+        };
+
+        window.switchStudent = function() {
+            studentId = "";
+            studentClass = "";
+            studentClassNo = "";
+            resetProgressState();
+
+            document.getElementById('setup-class-input').value = '';
+            document.getElementById('setup-classno-input').value = '';
+            document.getElementById('entry-error-msg').classList.add('hidden');
+
+            document.getElementById('student-profile-bar').classList.add('hidden');
+            document.getElementById('student-profile-bar').classList.remove('flex');
+            document.getElementById('header-sub-bar').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('summary-screen').classList.add('hidden');
+            document.getElementById('entry-screen').classList.remove('hidden');
+        };
+
+        function enterGameUI() {
+            const profileBar = document.getElementById('student-profile-bar');
+            profileBar.classList.remove('hidden');
+            profileBar.classList.add('flex');
+            document.getElementById('student-avatar-badge').textContent = studentClass;
+            document.getElementById('student-header-label').textContent = `Class ${studentClass} • No. ${studentClassNo}`;
+
+            updateCompletionStatusPill();
+
+            document.getElementById('entry-screen').classList.add('hidden');
+            document.getElementById('header-sub-bar').classList.remove('hidden');
+
+            if (studentProgress.isCompleted) {
+                firstTryCorrectCount = studentProgress.firstTryScore || 0;
+                showSummaryScreen();
+            } else {
+                // Resume from first unfinished question
+                let startIdx = studentProgress.completed.findIndex(done => !done);
+                if (startIdx < 0) startIdx = 0;
+
+                currentQuestionIndex = startIdx;
+                firstTryCorrectCount = studentProgress.firstTryScore || 0;
+                document.getElementById('summary-screen').classList.add('hidden');
+                document.getElementById('game-screen').classList.remove('hidden');
+                document.getElementById('progress-container').classList.remove('hidden');
+                loadQuestion(startIdx);
+            }
+        }
+
+        function updateCompletionStatusPill() {
+            const z1Done = studentProgress.completed.slice(0, ZONE1_COUNT).filter(Boolean).length;
+            const z2Done = studentProgress.completed.slice(ZONE1_COUNT, TOTAL_QUESTIONS).filter(Boolean).length;
+            const totalDone = z1Done + z2Done;
+
+            studentProgress.zone1CompletedCount = z1Done;
+            studentProgress.zone2CompletedCount = z2Done;
+            studentProgress.completedCount = totalDone;
+            studentProgress.isCompleted = (totalDone === TOTAL_QUESTIONS);
+
+            const pill = document.getElementById('completion-status-pill');
+            if (studentProgress.isCompleted) {
+                pill.className = "px-3 py-1.5 rounded-xl font-bold bg-emerald-400/25 text-emerald-100 border border-emerald-300/60";
+                pill.textContent = `✅ Completed (${totalDone}/${TOTAL_QUESTIONS})`;
+            } else {
+                pill.className = "px-3 py-1.5 rounded-xl font-bold bg-amber-400/20 text-amber-200 border border-amber-300/40";
+                pill.textContent = `⏳ Status: Incomplete (${totalDone}/${TOTAL_QUESTIONS})`;
+            }
+
+            renderZoneNav();
+        }
+
+        function renderZoneNav() {
+            const z1Count = studentProgress.zone1CompletedCount;
+            const z2Count = studentProgress.zone2CompletedCount;
+
+            const z1Badge = document.getElementById('zone1-count-badge');
+            const z2Badge = document.getElementById('zone2-count-badge');
+            if (z1Badge) z1Badge.textContent = `${z1Count} / ${ZONE1_COUNT}`;
+            if (z2Badge) z2Badge.textContent = `${z2Count} / ${ZONE2_COUNT}`;
+
+            const curZone = questions[currentQuestionIndex] ? questions[currentQuestionIndex].zone : 1;
+            const z1Card = document.getElementById('zone1-nav-card');
+            const z2Card = document.getElementById('zone2-nav-card');
+            if (z1Card && z2Card) {
+                z1Card.className = `rounded-xl p-3 border-2 transition-all bg-white ${curZone === 1 ? 'border-indigo-400 ring-2 ring-indigo-100' : 'border-slate-200'}`;
+                z2Card.className = `rounded-xl p-3 border-2 transition-all bg-white ${curZone === 2 ? 'border-violet-400 ring-2 ring-violet-100' : 'border-slate-200'}`;
+            }
+
+            const z1Container = document.getElementById('zone1-q-pills');
+            const z2Container = document.getElementById('zone2-q-pills');
+            if (!z1Container || !z2Container) return;
+
+            z1Container.innerHTML = questions.slice(0, ZONE1_COUNT).map((q, idx) => {
+                const isDone = studentProgress.completed[idx];
+                const isActive = (idx === currentQuestionIndex);
+                const shortType = q.type === 'freq-to-angle' ? 'Freq→°' : '°→Freq';
+                const btnClass = isActive
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : isDone
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                return `
+                    <button type="button" onclick="jumpToQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1 ${btnClass}">
+                        <span>${isDone ? '✅' : `Q${q.zoneQNum}`}</span>
+                        <span class="text-[10px] opacity-85">${shortType}</span>
+                    </button>
+                `;
+            }).join('');
+
+            z2Container.innerHTML = questions.slice(ZONE1_COUNT, TOTAL_QUESTIONS).map((q, offset) => {
+                const idx = ZONE1_COUNT + offset;
+                const isDone = studentProgress.completed[idx];
+                const isActive = (idx === currentQuestionIndex);
+                const shortType = q.type === 'freq-to-percent' ? 'Freq→%' : '%→Freq';
+                const btnClass = isActive
+                    ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                    : isDone
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100'
+                        : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+                return `
+                    <button type="button" onclick="jumpToQuestion(${idx})" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold transition flex items-center gap-1 ${btnClass}">
+                        <span>${isDone ? '✅' : `Q${q.zoneQNum}`}</span>
+                        <span class="text-[10px] opacity-85">${shortType}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        window.jumpToQuestion = function(idx) {
+            if (idx < 0 || idx >= TOTAL_QUESTIONS) return;
+            currentQuestionIndex = idx;
+            document.getElementById('summary-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            loadQuestion(idx);
+        };
+
+        // ==========================================
+        // RECORD PERSISTENCE (CLOUD + LOCAL FALLBACK)
+        // ==========================================
+        function getLocalRecordsMap() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function saveLocalRecord(id, record) {
+            try {
+                const map = getLocalRecordsMap();
+                map[id] = record;
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(map));
+                if (!useCloudDB) {
+                    loadLocalRecordsToMemory();
+                }
+            } catch (e) {
+                console.warn("Could not save to localStorage:", e);
+            }
+        }
+
+        function loadLocalRecordsToMemory() {
+            const map = getLocalRecordsMap();
+            allTeacherRecords = Object.values(map).map(normalizeRecord);
+            sortTeacherRecords();
+            updateClassFilterDropdown();
+            renderTeacherTable();
+        }
+
+        function normalizeRecord(d) {
+            const compArr = Array.isArray(d.completed) && d.completed.length === TOTAL_QUESTIONS
+                ? d.completed.map(Boolean)
+                : new Array(TOTAL_QUESTIONS).fill(false);
+            const attArr = Array.isArray(d.attempts) && d.attempts.length === TOTAL_QUESTIONS
+                ? d.attempts.map(n => Number(n) || 0)
+                : new Array(TOTAL_QUESTIONS).fill(0);
+
+            const z1Done = compArr.slice(0, ZONE1_COUNT).filter(Boolean).length;
+            const z2Done = compArr.slice(ZONE1_COUNT, TOTAL_QUESTIONS).filter(Boolean).length;
+            const totalDone = z1Done + z2Done;
+            const totalAttempts = attArr.reduce((a, b) => a + b, 0);
+
+            return {
+                ...d,
+                completed: compArr,
+                attempts: attArr,
+                zone1CompletedCount: z1Done,
+                zone2CompletedCount: z2Done,
+                completedCount: totalDone,
+                totalAttempts: totalAttempts,
+                isCompleted: (totalDone === TOTAL_QUESTIONS)
+            };
+        }
+
+        async function loadExistingStudentRecord(id) {
+            resetProgressState();
+            let loadedData = null;
+
+            if (useCloudDB && db) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 's1_pie_records', id);
+                    const snap = await getDoc(docRef);
+                    if (snap.exists()) {
+                        loadedData = snap.data();
+                    }
+                } catch (err) {
+                    console.warn("Cloud load fallback to local:", err);
+                }
+            }
+
+            if (!loadedData) {
+                const localMap = getLocalRecordsMap();
+                if (localMap[id]) {
+                    loadedData = localMap[id];
+                }
+            }
+
+            if (loadedData) {
+                const norm = normalizeRecord(loadedData);
+                studentProgress = {
+                    completed: norm.completed,
+                    attempts: norm.attempts,
+                    zone1CompletedCount: norm.zone1CompletedCount,
+                    zone2CompletedCount: norm.zone2CompletedCount,
+                    completedCount: norm.completedCount,
+                    isCompleted: norm.isCompleted,
+                    firstTryScore: loadedData.firstTryScore || 0,
+                    completedAtISO: loadedData.completedAtISO || ""
+                };
+            }
+
+            await saveStudentRecord();
+        }
+
+        async function saveStudentRecord() {
+            if (!studentId) return;
+
+            const z1Done = studentProgress.completed.slice(0, ZONE1_COUNT).filter(Boolean).length;
+            const z2Done = studentProgress.completed.slice(ZONE1_COUNT, TOTAL_QUESTIONS).filter(Boolean).length;
+            const totalDone = z1Done + z2Done;
+            const totalAttempts = studentProgress.attempts.reduce((a, b) => a + b, 0);
+            const isCompleted = (totalDone === TOTAL_QUESTIONS);
+
+            studentProgress.zone1CompletedCount = z1Done;
+            studentProgress.zone2CompletedCount = z2Done;
+            studentProgress.completedCount = totalDone;
+            studentProgress.isCompleted = isCompleted;
+
+            if (isCompleted && !studentProgress.completedAtISO) {
+                studentProgress.completedAtISO = new Date().toISOString();
+            }
+
+            const recordPayload = {
+                studentId: studentId,
+                studentClass: studentClass,
+                studentClassNo: studentClassNo,
+                completed: [...studentProgress.completed],
+                attempts: [...studentProgress.attempts],
+                zone1CompletedCount: z1Done,
+                zone2CompletedCount: z2Done,
+                completedCount: totalDone,
+                totalAttempts: totalAttempts,
+                isCompleted: isCompleted,
+                firstTryScore: Math.max(studentProgress.firstTryScore, firstTryCorrectCount),
+                completedAtISO: studentProgress.completedAtISO,
+                updatedAtISO: new Date().toISOString()
+            };
+
+            saveLocalRecord(studentId, recordPayload);
+
+            if (useCloudDB && db) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 's1_pie_records', studentId);
+                    await setDoc(docRef, {
+                        ...recordPayload,
+                        updatedAt: serverTimestamp()
+                    }, { merge: true });
+                } catch (err) {
+                    console.error("Error saving student record to Firestore:", err);
+                }
+            }
+        }
+
+        function resetProgressState() {
+            studentProgress = {
+                completed: new Array(TOTAL_QUESTIONS).fill(false),
+                attempts: new Array(TOTAL_QUESTIONS).fill(0),
+                zone1CompletedCount: 0,
+                zone2CompletedCount: 0,
+                completedCount: 0,
+                isCompleted: false,
+                firstTryScore: 0,
+                completedAtISO: ""
+            };
+        }
+
+        // ==========================================
+        // QUESTION RENDERING & LIVE PIE CHART
+        // ==========================================
+        function loadQuestion(index) {
+            const q = questions[index];
+            selectedBonusIndex = null;
+            attemptedCurrentQuestion = false;
+            questionCompleted = false;
+
+            // Update Header & Step Dots
+            document.getElementById('question-badge').textContent = `Zone ${q.zone} • Q${q.zoneQNum} of ${q.zoneTotal}`;
+            const dotsContainer = document.getElementById('step-dots');
+            dotsContainer.innerHTML = questions.map((_, i) => {
+                if (studentProgress.completed[i]) return `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>`;
+                if (i === index) return `<span class="w-2.5 h-2.5 rounded-full bg-amber-400 ring-2 ring-amber-200"></span>`;
+                return `<span class="w-2.5 h-2.5 rounded-full bg-indigo-400/50"></span>`;
+            }).join('');
+
+            renderZoneNav();
+
+            // Update Prompts & Headers
+            const tagEl = document.getElementById('level-tag');
+            tagEl.textContent = q.levelTag;
+            tagEl.className = q.zone === 1
+                ? "inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-700"
+                : "inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-violet-100 text-violet-700";
+
+            document.getElementById('formula-hint-pill').textContent = q.formulaHint;
+            document.getElementById('question-title').textContent = q.title;
+            document.getElementById('question-desc').textContent = q.desc;
+            document.getElementById('col-category-header').textContent = q.categoryHeader;
+            document.getElementById('col-given-header').textContent = q.givenHeader;
+            document.getElementById('col-value-header').textContent = q.inputHeader;
+            document.getElementById('table-total-given').textContent = `${q.givenTotal}${q.givenUnit}`;
+            document.getElementById('total-unit-label').textContent = q.inputUnit;
+
+            // Show Fraction (Freq / Total) in BOTH Level 1 and Level 2
+            const totalFreq = (q.type === 'freq-to-angle' || q.type === 'freq-to-percent') ? q.givenTotal : q.expectedTotalInput;
+            document.getElementById('table-total-fraction-cell').textContent = `${totalFreq}/${totalFreq} = 1`;
+
+            // Show extra Angle (°) column in Level 2 (Zone 2)
+            const showExtraAngle = (q.zone === 2);
+            const angleHeader = document.getElementById('col-angle-header');
+            const angleTotalCell = document.getElementById('table-total-angle-cell');
+            if (showExtraAngle) {
+                angleHeader.classList.remove('hidden');
+                angleTotalCell.classList.remove('hidden');
+            } else {
+                angleHeader.classList.add('hidden');
+                angleTotalCell.classList.add('hidden');
+            }
+
+            // Render Table Rows
+            const tbody = document.getElementById('table-body');
+            tbody.innerHTML = q.rows.map((row, rIdx) => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="py-3.5 px-3 sm:px-4 font-bold text-slate-800 whitespace-nowrap">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3.5 h-3.5 rounded-full shrink-0 shadow-xs" style="background-color: ${row.color};"></span>
+                            <span>${row.label}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-2.5 text-center font-bold text-slate-700">
+                        ${row.given}${q.givenUnit}
+                    </td>
+                    <td class="py-3 px-2 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center justify-center gap-1">
+                            <input type="number" id="frac-num-${rIdx}" min="0" max="999" placeholder="?"
+                                oninput="clearFractionHighlight(${rIdx})"
+                                class="w-12 sm:w-14 text-center font-bold text-sm py-1.5 px-1 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition">
+                            <span class="font-bold text-slate-400 text-base">/</span>
+                            <input type="number" id="frac-den-${rIdx}" min="1" max="999" placeholder="?"
+                                oninput="clearFractionHighlight(${rIdx})"
+                                class="w-12 sm:w-14 text-center font-bold text-sm py-1.5 px-1 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition">
+                        </div>
+                    </td>
+                    <td class="py-3 px-2.5 sm:px-3 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center justify-center gap-1">
+                            <input type="number" id="val-input-${rIdx}" min="0" max="${q.expectedTotalInput}" placeholder="?"
+                                oninput="onRowInputChange(${rIdx})"
+                                class="w-16 sm:w-20 text-center font-bold text-base py-2 px-1.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition">
+                            ${q.inputUnit ? `<span class="font-bold text-slate-500 text-sm">${q.inputUnit}</span>` : ''}
+                        </div>
+                    </td>
+                    ${showExtraAngle ? `
+                    <td class="py-3 px-2.5 sm:px-3 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center justify-center gap-1">
+                            <input type="number" id="angle-input-${rIdx}" min="0" max="360" placeholder="?"
+                                oninput="clearAngleHighlight(${rIdx})"
+                                class="w-16 sm:w-20 text-center font-bold text-base py-2 px-1.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition">
+                            <span class="font-bold text-slate-500 text-sm">°</span>
+                        </div>
+                    </td>
+                    ` : ''}
+                </tr>
+            `).join('');
+
+            // Reset Total Inputs
+            const totalInput = document.getElementById('total-val-input');
+            totalInput.value = '';
+            totalInput.className = "w-16 sm:w-20 text-center font-bold text-base py-2 px-1.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition";
+
+            const totalAngleInput = document.getElementById('total-angle-input');
+            if (totalAngleInput) {
+                totalAngleInput.value = '';
+                totalAngleInput.className = "w-16 sm:w-20 text-center font-bold text-base py-2 px-1.5 rounded-xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-white transition";
+            }
+
+            // Render Bonus Question if present
+            const bonusBox = document.getElementById('bonus-question-box');
+            if (q.bonus) {
+                bonusBox.classList.remove('hidden');
+                document.getElementById('bonus-prompt').textContent = q.bonus.prompt;
+                const optionsGrid = document.getElementById('bonus-options');
+                optionsGrid.innerHTML = q.bonus.options.map((opt, oIdx) => `
+                    <button type="button" onclick="selectBonusOption(${oIdx})" id="bonus-opt-${oIdx}"
+                        class="bonus-opt-btn text-left px-4 py-2.5 rounded-xl border-2 border-amber-300 bg-white hover:bg-amber-100/70 font-semibold text-sm text-slate-800 transition">
+                        ${opt.text}
+                    </button>
+                `).join('');
+            } else {
+                bonusBox.classList.add('hidden');
+            }
+
+            // Reset Feedback & Buttons
+            hideFeedback();
+            document.getElementById('check-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            // Render Live / Given Pie Chart
+            renderLivePieChart();
+        }
+
+        function polarToCartesian(cx, cy, r, angleInDegrees) {
+            const angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: cx + (r * Math.cos(angleInRadians)),
+                y: cy + (r * Math.sin(angleInRadians))
+            };
+        }
+
+        function describePieSlice(cx, cy, r, startAngle, endAngle) {
+            const sweep = endAngle - startAngle;
+            if (sweep >= 359.99) {
+                return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`;
+            }
+            const start = polarToCartesian(cx, cy, r, endAngle);
+            const end = polarToCartesian(cx, cy, r, startAngle);
+            const largeArcFlag = sweep <= 180 ? "0" : "1";
+            return [
+                "M", cx, cy,
+                "L", start.x, start.y,
+                "A", r, r, 0, largeArcFlag, 0, end.x, end.y,
+                "Z"
+            ].join(" ");
+        }
+
+        function renderLivePieChart() {
+            const q = questions[currentQuestionIndex];
+            const slicesLayer = document.getElementById('pie-slices-layer');
+            const labelsLayer = document.getElementById('pie-labels-layer');
+            const sumBadge = document.getElementById('pie-live-sum');
+            const statusText = document.getElementById('pie-live-status');
+            const panelTitle = document.getElementById('pie-panel-title');
+
+            const isGivenChart = (q.type === 'angle-to-freq' || q.type === 'percent-to-freq');
+            const unit = isGivenChart ? q.givenUnit : q.inputUnit;
+            const fullCircleVal = (unit === '°') ? 360 : 100;
+
+            let values = [];
+            if (isGivenChart) {
+                panelTitle.textContent = "Given Pie Chart";
+                values = q.rows.map(row => row.given);
+            } else {
+                panelTitle.textContent = "Live Pie Chart";
+                values = q.rows.map((_, idx) => {
+                    const el = document.getElementById(`val-input-${idx}`);
+                    const v = el ? parseFloat(el.value) : 0;
+                    return (!isNaN(v) && v > 0) ? v : 0;
+                });
+            }
+
+            const totalVal = values.reduce((a, b) => a + b, 0);
+
+            if (isGivenChart) {
+                sumBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800";
+                sumBadge.textContent = `Total = ${q.expectedTotalInput} items`;
+                statusText.textContent = `Read the ${unit === '°' ? 'angles' : 'percentages'} on the chart to calculate each frequency.`;
+            } else {
+                sumBadge.textContent = `${totalVal}${unit} / ${fullCircleVal}${unit}`;
+                if (totalVal === 0) {
+                    sumBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800";
+                    statusText.textContent = `Enter ${unit === '°' ? 'angles' : 'percentages'} in the table to build the pie chart!`;
+                } else if (totalVal < fullCircleVal) {
+                    const rem = Math.round((fullCircleVal - totalVal) * 10) / 10;
+                    sumBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+                    statusText.textContent = `${rem}${unit} remaining to complete the circle.`;
+                } else if (totalVal === fullCircleVal) {
+                    sumBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                    statusText.textContent = `Full circle reached (${fullCircleVal}${unit})! Click Check Answer to verify.`;
+                } else {
+                    const over = Math.round((totalVal - fullCircleVal) * 10) / 10;
+                    sumBadge.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-800";
+                    statusText.textContent = `Over by ${over}${unit}! A pie chart cannot exceed ${fullCircleVal}${unit}.`;
+                }
+            }
+
+            let currentAngle = 0;
+            let slicesHtml = '';
+            let labelsHtml = '';
+
+            q.rows.forEach((row, idx) => {
+                const val = values[idx];
+                if (val <= 0) return;
+
+                const sliceDeg = (unit === '°') ? val : (val / 100) * 360;
+                const drawStart = Math.min(currentAngle, 360);
+                const drawEnd = Math.min(currentAngle + sliceDeg, 360);
+                const actualSweep = drawEnd - drawStart;
+
+                if (actualSweep > 0.2) {
+                    const pathData = describePieSlice(120, 120, 105, drawStart, drawEnd);
+                    slicesHtml += `<path d="${pathData}" fill="${row.color}" stroke="#ffffff" stroke-width="2" class="pie-slice"><title>${row.label}: ${val}${unit}</title></path>`;
+
+                    if (actualSweep >= 22) {
+                        const midAngle = drawStart + actualSweep / 2;
+                        const labelPos = polarToCartesian(120, 120, 68, midAngle);
+                        labelsHtml += `<text x="${labelPos.x}" y="${labelPos.y}" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central" style="pointer-events:none; text-shadow: 0 1px 2px rgba(0,0,0,0.45);">${val}${unit}</text>`;
+                    }
+                }
+                currentAngle += sliceDeg;
+            });
+
+            slicesLayer.innerHTML = slicesHtml;
+            labelsLayer.innerHTML = labelsHtml;
+        }
+
+        function onRowInputChange(rowIndex) {
+            clearRowHighlight(rowIndex);
+            renderLivePieChart();
+        }
+
+        function selectBonusOption(optIndex) {
+            selectedBonusIndex = optIndex;
+            document.querySelectorAll('.bonus-opt-btn').forEach((btn, idx) => {
+                if (idx === optIndex) {
+                    btn.className = "bonus-opt-btn text-left px-4 py-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-600 text-white font-bold text-sm shadow-sm transition";
+                } else {
+                    btn.className = "bonus-opt-btn text-left px-4 py-2.5 rounded-xl border-2 border-amber-300 bg-white hover:bg-amber-100/70 font-semibold text-sm text-slate-800 transition";
+                }
+            });
+        }
+
+        function clearRowHighlight(rowIndex) {
+            const input = document.getElementById(`val-input-${rowIndex}`);
+            if (!input) return;
+            input.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'border-rose-500', 'bg-rose-50', 'text-rose-900');
+            input.classList.add('border-slate-300', 'bg-white');
+        }
+
+        function clearFractionHighlight(rowIndex) {
+            const numInput = document.getElementById(`frac-num-${rowIndex}`);
+            const denInput = document.getElementById(`frac-den-${rowIndex}`);
+            [numInput, denInput].forEach(el => {
+                if (!el) return;
+                el.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'border-rose-500', 'bg-rose-50', 'text-rose-900');
+                el.classList.add('border-slate-300', 'bg-white');
+            });
+        }
+
+        function clearAngleHighlight(rowIndex) {
+            const input = document.getElementById(`angle-input-${rowIndex}`);
+            if (!input) return;
+            input.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'border-rose-500', 'bg-rose-50', 'text-rose-900');
+            input.classList.add('border-slate-300', 'bg-white');
+        }
+
+        function clearTotalHighlight() {
+            const input = document.getElementById('total-val-input');
+            if (!input) return;
+            input.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'border-rose-500', 'bg-rose-50', 'text-rose-900');
+            input.classList.add('border-slate-300', 'bg-white');
+        }
+
+        function clearTotalAngleHighlight() {
+            const input = document.getElementById('total-angle-input');
+            if (!input) return;
+            input.classList.remove('border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'border-rose-500', 'bg-rose-50', 'text-rose-900');
+            input.classList.add('border-slate-300', 'bg-white');
+        }
+
+        function clearTableInputs() {
+            const q = questions[currentQuestionIndex];
+            q.rows.forEach((_, idx) => {
+                const inp = document.getElementById(`val-input-${idx}`);
+                if (inp) inp.value = '';
+                clearRowHighlight(idx);
+
+                const fNum = document.getElementById(`frac-num-${idx}`);
+                const fDen = document.getElementById(`frac-den-${idx}`);
+                if (fNum) fNum.value = '';
+                if (fDen) fDen.value = '';
+                clearFractionHighlight(idx);
+
+                const angInp = document.getElementById(`angle-input-${idx}`);
+                if (angInp) angInp.value = '';
+                clearAngleHighlight(idx);
+            });
+            const totalInp = document.getElementById('total-val-input');
+            if (totalInp) totalInp.value = '';
+            clearTotalHighlight();
+
+            const totalAngInp = document.getElementById('total-angle-input');
+            if (totalAngInp) {
+                totalAngInp.value = '';
+                clearTotalAngleHighlight();
+            }
+
+            renderLivePieChart();
+            hideFeedback();
+        }
+
+        // ==========================================
+        // ANSWER CHECKING & SMART HINTS
+        // ==========================================
+        window.checkAnswers = async function() {
+            const q = questions[currentQuestionIndex];
+            const qIdx = currentQuestionIndex;
+            const checkExtraAngle = (q.zone === 2);
+            const isGivenFreq = (q.type === 'freq-to-angle' || q.type === 'freq-to-percent');
+            const totalFreq = isGivenFreq ? q.givenTotal : q.expectedTotalInput;
+
+            let allRowsCorrect = true;
+            let allFractionsCorrect = true;
+            let allAnglesCorrect = true;
+            let hasEmptyFields = false;
+
+            if (!questionCompleted) {
+                studentProgress.attempts[qIdx]++;
+            }
+
+            q.rows.forEach((row, idx) => {
+                // 1. Validate Fraction (Freq / Total) in BOTH Level 1 & Level 2
+                const numEl = document.getElementById(`frac-num-${idx}`);
+                const denEl = document.getElementById(`frac-den-${idx}`);
+                const numRaw = numEl ? numEl.value.trim() : '';
+                const denRaw = denEl ? denEl.value.trim() : '';
+
+                if (numRaw === '' || denRaw === '') {
+                    hasEmptyFields = true;
+                    allFractionsCorrect = false;
+                    if (numEl) markInputState(numEl, false);
+                    if (denEl) markInputState(denEl, false);
+                } else {
+                    const uNum = parseInt(numRaw, 10);
+                    const uDen = parseInt(denRaw, 10);
+                    const expNum = isGivenFreq ? row.given : row.expected;
+                    const expDen = totalFreq;
+
+                    // Accept exact or simplified equivalent fractions
+                    const isFracValid = !isNaN(uNum) && !isNaN(uDen) && uDen > 0 && uNum >= 0 && (uNum * expDen === uDen * expNum);
+                    markInputState(numEl, isFracValid);
+                    markInputState(denEl, isFracValid);
+                    if (!isFracValid) allFractionsCorrect = false;
+                }
+
+                // 2. Validate main target value (Angle / Frequency / Percentage)
+                const input = document.getElementById(`val-input-${idx}`);
+                const rawVal = input.value.trim();
+
+                if (rawVal === '') {
+                    hasEmptyFields = true;
+                    allRowsCorrect = false;
+                    markInputState(input, false);
+                } else {
+                    const numVal = parseFloat(rawVal);
+                    if (numVal === row.expected) {
+                        markInputState(input, true);
+                    } else {
+                        allRowsCorrect = false;
+                        markInputState(input, false);
+                    }
+                }
+
+                // 3. Validate extra Angle (°) column in Level 2
+                if (checkExtraAngle) {
+                    const angInput = document.getElementById(`angle-input-${idx}`);
+                    const angRaw = angInput ? angInput.value.trim() : '';
+
+                    if (angRaw === '') {
+                        hasEmptyFields = true;
+                        allAnglesCorrect = false;
+                        if (angInput) markInputState(angInput, false);
+                    } else {
+                        const angVal = parseFloat(angRaw);
+                        if (angVal === row.expectedAngle) {
+                            markInputState(angInput, true);
+                        } else {
+                            allAnglesCorrect = false;
+                            markInputState(angInput, false);
+                        }
+                    }
+                }
+            });
+
+            // Validate Main Total
+            const totalInput = document.getElementById('total-val-input');
+            const totalRaw = totalInput.value.trim();
+            let totalCorrect = false;
+
+            if (totalRaw !== '' && parseFloat(totalRaw) === q.expectedTotalInput) {
+                totalCorrect = true;
+                markInputState(totalInput, true);
+            } else {
+                totalCorrect = false;
+                markInputState(totalInput, false);
+                if (totalRaw === '') hasEmptyFields = true;
+            }
+
+            // Validate Extra Angle Total (360°) in Level 2
+            let totalAngleCorrect = true;
+            if (checkExtraAngle) {
+                const totalAngInput = document.getElementById('total-angle-input');
+                const totalAngRaw = totalAngInput ? totalAngInput.value.trim() : '';
+                if (totalAngRaw !== '' && parseFloat(totalAngRaw) === 360) {
+                    totalAngleCorrect = true;
+                    markInputState(totalAngInput, true);
+                } else {
+                    totalAngleCorrect = false;
+                    if (totalAngInput) markInputState(totalAngInput, false);
+                    if (totalAngRaw === '') hasEmptyFields = true;
+                }
+            }
+
+            // Validate Bonus Question if present
+            let bonusCorrect = true;
+            if (q.bonus) {
+                if (selectedBonusIndex === null || !q.bonus.options[selectedBonusIndex].correct) {
+                    bonusCorrect = false;
+                }
+            }
+
+            if (allRowsCorrect && allFractionsCorrect && allAnglesCorrect && totalCorrect && totalAngleCorrect && bonusCorrect) {
+                const wasAlreadyDone = studentProgress.completed[qIdx];
+                if (!attemptedCurrentQuestion && !questionCompleted && !wasAlreadyDone) {
+                    firstTryCorrectCount++;
+                }
+                questionCompleted = true;
+                studentProgress.completed[qIdx] = true;
+                studentProgress.firstTryScore = Math.max(studentProgress.firstTryScore, firstTryCorrectCount);
+
+                updateCompletionStatusPill();
+                await saveStudentRecord();
+
+                showFeedback(
+                    'success',
+                    '🎉 Spot On! Well Done!',
+                    `Every fraction, value, and total is completely accurate! Progress saved (${studentProgress.completedCount}/${TOTAL_QUESTIONS}).`
+                );
+                document.getElementById('check-btn').classList.add('hidden');
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+
+                if (studentProgress.isCompleted) {
+                    nextBtn.innerHTML = `<span>View Completion Certificate 🏆</span>`;
+                } else if (qIdx === ZONE1_COUNT - 1) {
+                    nextBtn.innerHTML = `<span>Proceed to Zone 2: Level 2 (%) →</span>`;
+                } else {
+                    nextBtn.innerHTML = `<span>Next Question →</span>`;
+                }
+            } else {
+                attemptedCurrentQuestion = true;
+                await saveStudentRecord();
+
+                let hintMsg = q.hintDetail || "Check the boxes highlighted in red and recalculate carefully.";
+
+                if (hasEmptyFields) {
+                    hintMsg = "Please fill in all answer boxes (including Fractions, Angles, and Totals at the bottom) before checking!";
+                } else if (!allFractionsCorrect) {
+                    hintMsg = `Check your Fraction column! Write each item's Frequency over the Total Frequency (${totalFreq}), or an equivalent simplified fraction.`;
+                } else if (!totalCorrect) {
+                    if (q.type === 'freq-to-angle') hintMsg = "Remember: A full circle always has a total angle of 360°!";
+                    else if (q.type === 'freq-to-percent') hintMsg = "Remember: A complete pie chart always adds up to 100%!";
+                    else hintMsg = `Check your Total Frequency! It should equal ${q.expectedTotalInput}.`;
+                } else if (checkExtraAngle && !totalAngleCorrect) {
+                    hintMsg = "Check your Total Angle (°) at the bottom right — a full circle always equals 360°!";
+                } else if (checkExtraAngle && !allAnglesCorrect) {
+                    hintMsg = "Check your Angle (°) column! Multiply each Fraction (or Percentage ÷ 100) by 360°.";
+                } else if (allRowsCorrect && allFractionsCorrect && allAnglesCorrect && totalCorrect && totalAngleCorrect && !bonusCorrect) {
+                    hintMsg = selectedBonusIndex === null
+                        ? "Your table is 100% correct! Now answer the Quick Check question above."
+                        : "Your table is 100% correct, but double-check the Quick Check — add the frequencies for Fiction (28) and Comics (20).";
+                }
+
+                showFeedback('error', 'Almost there! Let’s fix a few spots:', hintMsg);
+            }
+        };
+
+        function markInputState(inputEl, isCorrect) {
+            if (!inputEl) return;
+            inputEl.classList.remove('border-slate-300', 'bg-white', 'border-emerald-500', 'bg-emerald-50', 'text-emerald-900', 'border-rose-500', 'bg-rose-50', 'text-rose-900');
+            if (isCorrect) {
+                inputEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-900');
+            } else {
+                inputEl.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-900');
+            }
+        }
+
+        function showFeedback(type, title, message) {
+            const box = document.getElementById('feedback-box');
+            const icon = document.getElementById('feedback-icon');
+            const titleEl = document.getElementById('feedback-title');
+            const msgEl = document.getElementById('feedback-message');
+
+            box.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-rose-50', 'border-rose-300', 'text-rose-900');
+
+            if (type === 'success') {
+                box.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+                icon.textContent = '✅';
+            } else {
+                box.classList.add('bg-rose-50', 'border-rose-300', 'text-rose-900');
+                icon.textContent = '💡';
+            }
+
+            titleEl.textContent = title;
+            msgEl.textContent = message;
+        }
+
+        function hideFeedback() {
+            document.getElementById('feedback-box').classList.add('hidden');
+        }
+
+        // ==========================================
+        // NAVIGATION & COMPLETION
+        // ==========================================
+        window.nextQuestion = function() {
+            if (!questionCompleted) return;
+
+            if (studentProgress.isCompleted) {
+                showSummaryScreen();
+                return;
+            }
+
+            if (currentQuestionIndex < TOTAL_QUESTIONS - 1) {
+                currentQuestionIndex++;
+                loadQuestion(currentQuestionIndex);
+            } else {
+                const nextUnfinished = studentProgress.completed.findIndex(done => !done);
+                if (nextUnfinished >= 0) {
+                    currentQuestionIndex = nextUnfinished;
+                    loadQuestion(nextUnfinished);
+                } else {
+                    showSummaryScreen();
+                }
+            }
+        };
+
+        async function showSummaryScreen() {
+            if (!studentProgress.isCompleted) return;
+
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            const summary = document.getElementById('summary-screen');
+            summary.classList.remove('hidden');
+
+            await saveStudentRecord();
+            updateCompletionStatusPill();
+
+            const score = studentProgress.firstTryScore || firstTryCorrectCount;
+            const stars = score >= 6 ? '⭐⭐⭐' : (score >= 4 ? '⭐⭐☆' : '⭐☆☆');
+
+            document.getElementById('cert-student-class').textContent = studentClass || '—';
+            document.getElementById('cert-student-no').textContent = studentClassNo || '—';
+            document.getElementById('cert-first-try').textContent = `${score} / ${TOTAL_QUESTIONS}`;
+            document.getElementById('star-display').textContent = stars;
+
+            let formattedTime = 'Just now';
+            if (studentProgress.completedAtISO) {
+                formattedTime = new Date(studentProgress.completedAtISO).toLocaleString([], {
+                    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
+                });
+            }
+            document.getElementById('cert-completed-time').textContent = formattedTime;
+        }
+
+        window.restartGame = function() {
+            currentQuestionIndex = 0;
+            document.getElementById('summary-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('progress-container').classList.remove('hidden');
+            loadQuestion(0);
+        };
+
+        // ==========================================
+        // TEACHER ZONE & CSV EXPORT
+        // ==========================================
+        window.openTeacherGate = function() {
+            if (isTeacherAuthenticated) {
+                openTeacherModal();
+            } else {
+                document.getElementById('teacher-passcode-input').value = '';
+                document.getElementById('teacher-passcode-error').classList.add('hidden');
+                document.getElementById('teacher-passcode-modal').classList.remove('hidden');
+                setTimeout(() => document.getElementById('teacher-passcode-input').focus(), 100);
+            }
+        };
+
+        window.closeTeacherPasscodeModal = function() {
+            document.getElementById('teacher-passcode-modal').classList.add('hidden');
+        };
+
+        window.verifyTeacherPasscode = function() {
+            const entered = document.getElementById('teacher-passcode-input').value.trim();
+            if (entered === TEACHER_PASSCODE) {
+                isTeacherAuthenticated = true;
+                closeTeacherPasscodeModal();
+                openTeacherModal();
+            } else {
+                document.getElementById('teacher-passcode-error').classList.remove('hidden');
+            }
+        };
+
+        function sortTeacherRecords() {
+            allTeacherRecords.sort((a, b) => {
+                const classA = (a.studentClass || 'ZZZ').toUpperCase();
+                const classB = (b.studentClass || 'ZZZ').toUpperCase();
+                if (classA !== classB) return classA.localeCompare(classB);
+
+                const noA = parseInt(a.studentClassNo, 10) || 999;
+                const noB = parseInt(b.studentClassNo, 10) || 999;
+                return noA - noB;
+            });
+        }
+
+        function subscribeToTeacherRecords() {
+            if (!useCloudDB || !db || unsubscribeTeacherRecords) return;
+
+            const recordsCol = collection(db, 'artifacts', appId, 'public', 'data', 's1_pie_records');
+            unsubscribeTeacherRecords = onSnapshot(
+                recordsCol,
+                (snapshot) => {
+                    allTeacherRecords = [];
+                    snapshot.forEach((docSnap) => {
+                        allTeacherRecords.push(normalizeRecord(docSnap.data()));
+                    });
+
+                    sortTeacherRecords();
+                    updateClassFilterDropdown();
+                    renderTeacherTable();
+                },
+                (error) => {
+                    console.error("Teacher records listener error:", error);
+                }
+            );
+        }
+
+        window.openTeacherModal = function() {
+            document.getElementById('teacher-modal').classList.remove('hidden');
+            updateStorageBadge();
+            if (useCloudDB) {
+                subscribeToTeacherRecords();
+            } else {
+                loadLocalRecordsToMemory();
+            }
+            renderTeacherTable();
+        };
+
+        window.closeTeacherModal = function() {
+            document.getElementById('teacher-modal').classList.add('hidden');
+        };
+
+        function updateClassFilterDropdown() {
+            const select = document.getElementById('teacher-class-filter');
+            const currentVal = select.value;
+            const classes = [...new Set(allTeacherRecords.map(r => r.studentClass).filter(Boolean))].sort();
+
+            select.innerHTML = `<option value="ALL">All Classes (${allTeacherRecords.length})</option>` +
+                classes.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            if (classes.includes(currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        window.renderTeacherTable = function() {
+            const tbody = document.getElementById('teacher-records-tbody');
+            const classFilter = document.getElementById('teacher-class-filter').value;
+            const statusFilter = document.getElementById('teacher-status-filter').value;
+            const searchTerm = (document.getElementById('teacher-search-input').value || '').trim().toLowerCase();
+
+            const classPool = classFilter === 'ALL'
+                ? allTeacherRecords
+                : allTeacherRecords.filter(r => r.studentClass === classFilter);
+
+            const totalCount = classPool.length;
+            const completedCount = classPool.filter(r => r.isCompleted).length;
+            const incompleteCount = totalCount - completedCount;
+            const rate = totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
+
+            document.getElementById('kpi-total').textContent = totalCount;
+            document.getElementById('kpi-completed').textContent = completedCount;
+            document.getElementById('kpi-incomplete').textContent = incompleteCount;
+            document.getElementById('kpi-rate').textContent = `${rate}%`;
+
+            const filtered = classPool.filter(r => {
+                if (statusFilter === 'COMPLETED' && !r.isCompleted) return false;
+                if (statusFilter === 'INCOMPLETE' && r.isCompleted) return false;
+                if (searchTerm) {
+                    const clsStr = (r.studentClass || '').toLowerCase();
+                    const noStr = String(r.studentClassNo || '').toLowerCase();
+                    const combined = `${clsStr} ${noStr} ${clsStr}-${noStr}`;
+                    if (!combined.includes(searchTerm)) return false;
+                }
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-400">No student pie chart records found yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(rec => {
+                const statusBadge = rec.isCompleted
+                    ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200 whitespace-nowrap">✅ Completed</span>`
+                    : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap">⏳ Incomplete (${rec.completedCount}/${TOTAL_QUESTIONS})</span>`;
+
+                const z1Badge = rec.zone1CompletedCount === ZONE1_COUNT
+                    ? `<span class="text-emerald-700 font-bold">✅ ${ZONE1_COUNT}/${ZONE1_COUNT}</span>`
+                    : `<span class="text-slate-600 font-semibold">${rec.zone1CompletedCount}/${ZONE1_COUNT}</span>`;
+
+                const z2Badge = rec.zone2CompletedCount === ZONE2_COUNT
+                    ? `<span class="text-emerald-700 font-bold">✅ ${ZONE2_COUNT}/${ZONE2_COUNT}</span>`
+                    : `<span class="text-slate-600 font-semibold">${rec.zone2CompletedCount}/${ZONE2_COUNT}</span>`;
+
+                let timeStr = '—';
+                const isoTime = rec.completedAtISO || rec.updatedAtISO;
+                if (isoTime) {
+                    const d = new Date(isoTime);
+                    timeStr = d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-3 font-bold text-indigo-700 whitespace-nowrap">${escapeHtml(rec.studentClass || '—')}</td>
+                        <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${escapeHtml(rec.studentClassNo || '—')}</td>
+                        <td class="py-3 px-3 text-center">${statusBadge}</td>
+                        <td class="py-3 px-3 text-center">${z1Badge}</td>
+                        <td class="py-3 px-3 text-center">${z2Badge}</td>
+                        <td class="py-3 px-3 text-center font-bold text-slate-800">${rec.firstTryScore || 0} / ${TOTAL_QUESTIONS}</td>
+                        <td class="py-3 px-3 text-center text-slate-600">${rec.totalAttempts || 0}</td>
+                        <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${timeStr}</td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.exportRecordsCSV = function() {
+            if (allTeacherRecords.length === 0) return;
+
+            const headers = [
+                "Class",
+                "Class No",
+                "Status",
+                "Total Completed (out of 7)",
+                "Zone 1 Degrees (out of 4)",
+                "Zone 2 Percentage (out of 3)",
+                "First-Try Score (out of 7)",
+                "Total Attempts",
+                "Completed At",
+                "Last Updated"
+            ];
+
+            const rows = allTeacherRecords.map(r => [
+                `"${(r.studentClass || '').replace(/"/g, '""')}"`,
+                `"${(r.studentClassNo || '').replace(/"/g, '""')}"`,
+                r.isCompleted ? "Completed (7/7)" : `Incomplete (${r.completedCount}/7)`,
+                r.completedCount || 0,
+                r.zone1CompletedCount || 0,
+                r.zone2CompletedCount || 0,
+                r.firstTryScore || 0,
+                r.totalAttempts || 0,
+                `"${r.completedAtISO || ''}"`,
+                `"${r.updatedAtISO || ''}"`
+            ]);
+
+            const csvString = "\uFEFF" + headers.join(",") + "\n" + rows.map(e => e.join(",")).join("\n");
+            const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", `S1_PieChart_Progress_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        };
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // Expose interactive helpers to global window scope for inline HTML handlers
+        window.onRowInputChange = onRowInputChange;
+        window.clearFractionHighlight = clearFractionHighlight;
+        window.clearAngleHighlight = clearAngleHighlight;
+        window.clearTotalHighlight = clearTotalHighlight;
+        window.clearTotalAngleHighlight = clearTotalAngleHighlight;
+        window.clearTableInputs = clearTableInputs;
+        window.selectBonusOption = selectBonusOption;
+
+        // Initialize storage on load
+        window.onload = () => {
+            initStorage();
+        };
+    </script>
+</body>
+</html>
